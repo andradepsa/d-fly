@@ -14,14 +14,17 @@ var BASE='/d-fly/';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmt(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');}
 function paras(s){return String(s||'').split(/\n\s*\n/).filter(function(x){return x.trim();}).map(function(x){return '<p>'+fmt(x.trim()).replace(/\n/g,'<br>')+'</p>';}).join('');}
-function rewrite(h){return h.split('https://d-fly.pages.dev/').join('https://andradepsa.github.io/d-fly/').split('https://d-fly.pages.dev').join('https://andradepsa.github.io/d-fly').replace(/(href|src)="\/(?!d-fly\/|\/)/g,'$1="'+BASE);}
+function rewrite(h){return h.split('https://d-fly.pages.dev/').join('https://andradepsa.github.io/d-fly/').split('https://d-fly.pages.dev').join('https://andradepsa.github.io/d-fly').replace(/(href|src)="\/(?!d-fly\/|\/)/g,'$1="'+BASE).split("fetch('articles-index.json')").join("fetch('"+RAW+"articles-index.json')").split('fetch("articles-index.json")').join('fetch("'+RAW+'articles-index.json")').split("fetch('../articles-index.json')").join("fetch('"+RAW+"articles-index.json')").split("fetch('articles-index/").join("fetch('"+RAW+"articles-index/").split("fetch('../articles-index/").join("fetch('"+RAW+"articles-index/").split('fetch(s)').join("fetch('"+RAW+"'+s)").split('fetch(f)').join("fetch('"+RAW+"'+f)");}
 function show(h){document.open();document.write(h);document.close();}
 function fail(msg){document.body.innerHTML='<main style="font-family:system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem"><h1>Dragonfly</h1><p>'+esc(msg)+'</p><p><a href="'+BASE+'">Back to the home page</a></p></main>';}
 var path=location.pathname.replace(/^\/d-fly(?=\/|$)/,'');
 var m=path.match(/^\/articles\/([^\/]+)\/?$/);
 var slug=m?decodeURIComponent(m[1]):(new URLSearchParams(location.search).get('slug')||'');
 if(!slug){
-fetch(RAW+'index.html').then(function(r){if(!r.ok)throw new Error('home '+r.status);return r.text();}).then(function(h){show(rewrite(h));}).catch(function(e){fail('Could not load the home page ('+e.message+').');});
+var page=(path==='/'||path==='')?'index.html':path.replace(/^\//,'');
+if(page.slice(-1)==='/')page+='index.html';
+else if(page.indexOf('.')===-1)page+='/index.html';
+fetch(RAW+page).then(function(r){if(!r.ok)throw new Error(page+' '+r.status);return r.text();}).then(function(h){show(rewrite(h));}).catch(function(e){fail('Could not load this page ('+e.message+').');});
 return;
 }
 Promise.all([
