@@ -39,24 +39,36 @@ var secs=(a.sections||[]).map(function(s,i){return {id:'s'+(i+1),title:s.title||
 var refs=(a.references||[]).map(function(r){return typeof r==='string'?r:(r.text||r.title||JSON.stringify(r));});
 var decl=a.declarations&&typeof a.declarations==='object'?Object.keys(a.declarations).map(function(k){return '<p><strong>'+esc(k.replace(/_/g,' '))+':</strong> '+fmt(a.declarations[k])+'</p>';}).join(''):'';
 var year=String(a.published_iso||a.published_at||a.published_long||'').slice(0,4);
-var cite=esc(a.author||'')+(year?' ('+esc(year)+'). ':' ')+esc(a.title||'')+'. Dragonfly. https://andradepsa.github.io/d-fly/articles/'+esc(a.slug||slug)+'/';
+var journal='Dragonfly Journal of '+(a.discipline||'');
+var own='https://andradepsa.github.io/d-fly/articles/'+encodeURIComponent(a.slug||slug)+'/';
+var cite=esc(a.title||'')+'. '+esc(journal)+'. Published '+esc(a.published_long||a.published_at||'')+'. '+esc(a.code||'')+' '+own;
 var head='<title>'+esc(a.title)+' | Dragonfly</title><meta name="description" content="'+esc(String(a.abstract||'').slice(0,300))+'"><link rel="canonical" href="https://andradepsa.github.io/d-fly/articles/'+esc(a.slug||slug)+'/">';
-var body='<div class="wrap">'
-+'<div class="topbar"><a class="brand" href="'+BASE+'">Dragonfly</a><nav class="crumbs"><a href="'+BASE+'">Home</a> / <span>Articles</span></nav></div>'
-+'<header class="hero"><div>'+badges.map(function(b){return '<span class="badge">'+esc(b)+'</span> ';}).join('')+'</div>'
-+'<h1>'+esc(a.title)+'</h1>'
-+'<p class="meta">'+esc(a.author||'')+(a.orcid?' · ORCID '+esc(a.orcid):'')+((a.published_long||a.published_at)?' · '+esc(a.published_long||a.published_at):'')+(a.discipline?' · '+esc(a.discipline):'')+'</p>'
-+'<div class="abstract"><h2>Abstract</h2>'+paras(a.abstract)+'</div>'
-+((a.keywords&&a.keywords.length)?'<p class="keywords"><strong>Keywords:</strong> '+a.keywords.map(esc).join('; ')+'</p>':'')
-+'<div class="actions">'+(pdf?'<a class="btn primary" href="'+esc(pdf)+'">PDF</a> ':'')+(tex?'<a class="btn" href="'+esc(tex)+'">LaTeX source</a> ':'')+(a.code?'<a class="btn" href="#code">Code</a>':'')+'</div></header>'
-+'<div class="layout"><article>'
-+secs.map(function(s){return '<section class="sec" id="'+s.id+'"><h2>'+esc(s.title)+'</h2>'+paras(s.text)+'</section>';}).join('')
-+(a.code?'<section class="sec" id="code"><h2>Code</h2><pre style="overflow:auto;white-space:pre-wrap"><code>'+esc(a.code)+'</code></pre></section>':'')
-+(refs.length?'<section class="sec" id="references"><h2>References</h2><ol class="refs">'+refs.map(function(r){return '<li>'+fmt(r)+'</li>';}).join('')+'</ol></section>':'')
-+'</article><aside>'
-+'<div class="panel sidenav"><h3>Contents</h3>'+secs.map(function(s){return '<a href="#'+s.id+'">'+esc(s.title)+'</a>';}).join('')+(a.code?'<a href="#code">Code</a>':'')+(refs.length?'<a href="#references">References</a>':'')+'</div>'
-+'<div class="panel"><h3>How to cite</h3><p class="cite">'+cite+'</p><h3>Identifier</h3><p class="identifier">'+esc(a.slug||slug)+'</p>'+decl+'</div>'
-+'</aside></div></div>';
+// AVISO TOP 2 (Paulo 2026-12-25): so pode existir UMA pagina padrao TOP 2.
+// Esta montagem central usa a mesma pagina TOP 2. Nunca crie outra pagina
+// padrao, outro modelo ou outro montador. Corrija esta. Nao apague antigas.
+var atype=String(a.article_type||a.type||'').replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+var badgeHtml='<span class="badge">'+esc(journal)+'</span>'+(atype?'<span class="badge plain">'+esc(atype)+'</span>':'')+(a.bncc?'<span class="badge plain">BNCC '+esc(a.bncc)+'</span>':'')+cls.map(function(c){return '<span class="badge plain">'+esc(c)+'</span>';}).join('');
+var kw=(a.keywords&&a.keywords.length)?'<div class="keywords"><b>Keywords:</b><ul>'+a.keywords.map(function(k){return '<li class="chip">'+esc(k)+'</li>';}).join('')+'</ul></div>':'';
+var floats='';
+(a.tables||[]).forEach(function(t){var rows=(t.rows||[]).map(function(r,i){return '<tr>'+r.map(function(c){return (i?'<td>':'<th>')+esc(c)+(i?'</td>':'</th>');}).join('')+'</tr>';}).join('');floats+='<figure class="float"><figcaption>'+esc(t.caption||'')+'</figcaption><div class="tablewrap"><table>'+rows+'</table></div>'+(t.source?'<p>'+esc(t.source)+'</p>':'')+'</figure>';});
+(a.equations||[]).forEach(function(e){floats+='<div class="equation">'+esc(typeof e==='string'?e:(e.text||''))+'</div>';});
+var declHtml=decl?'<section class="sec" id="declarations"><h2>Declarations</h2><dl class="decl">'+Object.keys(a.declarations).map(function(k){return '<div><dt>'+esc(k.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();}))+'</dt><dd>'+fmt(a.declarations[k])+'</dd></div>';}).join('')+'</dl></section>':'';
+var body='<main id="main"><article aria-labelledby="article-title">'
++'<nav class="badges" aria-label="Article classification">'+badgeHtml+'</nav>'
++'<h1 id="article-title">'+esc(a.title)+'</h1>'
++'<div class="meta"><strong>'+esc(a.author||'')+'</strong>'+(a.orcid?' · ORCID <a rel="author noopener" href="https://orcid.org/'+esc(a.orcid)+'">'+esc(a.orcid)+'</a>':'')+((a.published_long||a.published_at)?' · Published <time datetime="'+esc(a.published_iso||a.published_at||'')+'">'+esc(a.published_long||a.published_at)+'</time>':'')+(a.discipline?' · '+esc(a.discipline):'')+'</div>'
++'<div class="actions">'
++(pdf?'<a class="btn primary" href="'+esc(pdf)+'" download aria-label="Download PDF (10 to 15 pages)">Download PDF</a>':'')
++(tex?'<a class="btn" href="'+esc(tex)+'" download aria-label="Download LaTeX source">Download LaTeX</a>':'')
++'<a class="btn" href="https://andradepsa.github.io/d-fly/">All articles</a></div>'
++(a.code?'<div class="id"><b>Dragonfly code:</b> <a href="'+own+'">'+esc(a.code)+'</a></div>':'')
++'<section class="abstract" aria-labelledby="abstract-h"><h2 id="abstract-h">Abstract</h2>'+paras(a.abstract)+kw+'</section>'
++secs.map(function(s,i){return '<section class="sec" id="'+s.id+'" aria-labelledby="'+s.id+'-h"><h2 id="'+s.id+'-h"><span class="num">'+(i+1)+'.</span>'+esc(s.title)+'</h2>'+paras(s.text)+'</section>';}).join('')
++floats+declHtml
++(refs.length?'<section class="sec" id="references"><h2>References</h2><ol class="refs">'+refs.map(function(r,i){return '<li id="ref-'+(i+1)+'">'+fmt(r)+'</li>';}).join('')+'</ol></section>':'')
++'<section class="cite" aria-label="How to cite"><h2>How to cite</h2><p class="citebox">'+cite+'</p></section>'
++'<footer>Dragonfly · A science communication website with scientific articles of 10 to 15 pages, across 14 disciplines, in English (ORCID 0009-0007-6299-2008). Every article carries one persistent identifier, its Dragonfly code, with open PDF and LaTeX files.</footer>'
++'</article></main>';
 show(rewrite(tpl.split('%%DG_HEAD%%').join(head).split('%%DG_BODY%%').join(body)));
 }).catch(function(e){fail('Could not load this article ('+e.message+').');});
 })();
