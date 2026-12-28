@@ -24,7 +24,7 @@ var rm=path.match(/^\/r\/(?:Dragonfly-)?([^\/]+)\/?$/)||path.match(/^\/resolver\
 var page=(path==='/'||path==='')?'index.html':path.replace(/^\//,'');
 if(page.slice(-1)==='/')page+='index.html';
 else if(page.indexOf('.')===-1)page+='/index.html';
-fetch(RAW+page).then(function(r){if(!r.ok)throw new Error(page+' '+r.status);return r.text();}).then(function(h){show(rewrite(h));}).catch(function(e){fail('Could not load this page ('+e.message+').');});
+var SRC=(page==='index.html'?RAW_OLD:RAW);var SRC2=(page==='index.html'?RAW:RAW_OLD);fetch(SRC+page).then(function(r){return r.ok?r:fetch(SRC2+page);}).then(function(r){if(!r.ok)throw new Error(page+' '+r.status);return r.text();}).then(function(h){show(rewrite(h));}).catch(function(e){fail('Could not load this page ('+e.message+').');});
 return;
 }
 Promise.all([
