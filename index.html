@@ -9,7 +9,7 @@
 <p style="font-family:system-ui,sans-serif;padding:2rem">Loading Dragonfly…</p>
 <script>
 (function(){
-var RAW='https://raw.githubusercontent.com/andradepsa/dragonfly/main/';
+var RAW='https://raw.githubusercontent.com/andradepsa/dragonfly-2/main/';var RAW_OLD='https://raw.githubusercontent.com/andradepsa/dragonfly/main/';
 var BASE='/d-fly/';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmt(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');}
@@ -20,7 +20,7 @@ function fail(msg){document.body.innerHTML='<main style="font-family:system-ui,s
 var path=location.pathname.replace(/^\/d-fly(?=\/|$)/,'');
 var m=path.match(/^\/articles\/([^\/]+)\/?$/);
 var slug=m?decodeURIComponent(m[1]):(new URLSearchParams(location.search).get('slug')||'');
-var rm=path.match(/^\/r\/(?:Dragonfly-)?([^\/]+)\/?$/)||path.match(/^\/resolver\/?$/);var rcode=rm?(rm[1]||(new URLSearchParams(location.search).get('code')||'').replace(/^Dragonfly-/,'')):'';if(rcode){fetch(RAW+'resolver-map.json').then(function(r){return r.json();}).then(function(map){var t=map[rcode];if(!t){fail('Identifier not found: Dragonfly-'+rcode);return;}var am=String(t).match(/\/articles\/([^\/]+)/);location.replace(am?BASE+'articles/'+am[1]+'/':t);}).catch(function(e){fail('Could not resolve identifier ('+e.message+').');});return;}if(!slug){
+var rm=path.match(/^\/r\/(?:Dragonfly-)?([^\/]+)\/?$/)||path.match(/^\/resolver\/?$/);var rcode=rm?(rm[1]||(new URLSearchParams(location.search).get('code')||'').replace(/^Dragonfly-/,'')):'';if(rcode){fetch(RAW+'resolver-map.json').then(function(r){return r.ok?r:fetch(RAW_OLD+'resolver-map.json');}).then(function(r){return r.json();}).then(function(map){var t=map[rcode];if(!t){fail('Identifier not found: Dragonfly-'+rcode);return;}var am=String(t).match(/\/articles\/([^\/]+)/);location.replace(am?BASE+'articles/'+am[1]+'/':t);}).catch(function(e){fail('Could not resolve identifier ('+e.message+').');});return;}if(!slug){
 var page=(path==='/'||path==='')?'index.html':path.replace(/^\//,'');
 if(page.slice(-1)==='/')page+='index.html';
 else if(page.indexOf('.')===-1)page+='/index.html';
@@ -28,8 +28,8 @@ fetch(RAW+page).then(function(r){if(!r.ok)throw new Error(page+' '+r.status);ret
 return;
 }
 Promise.all([
-fetch(RAW+'paper.html').then(function(r){if(!r.ok)throw new Error('template '+r.status);return r.text();}),
-fetch(RAW+'data/'+encodeURIComponent(slug)+'.json').then(function(r){if(!r.ok)throw new Error('article '+r.status);return r.json();})
+fetch(RAW_OLD+'paper.html').then(function(r){if(!r.ok)throw new Error('template '+r.status);return r.text();}),
+fetch(RAW+'data/'+encodeURIComponent(slug)+'.json').then(function(r){return r.ok?r:fetch(RAW_OLD+'data/'+encodeURIComponent(slug)+'.json');}).then(function(r){if(!r.ok)throw new Error('article '+r.status);return r.json();})
 ]).then(function(res){
 var tpl=res[0],a=res[1];
 var cls=Array.isArray(a.classification)?a.classification:(a.classification?Object.keys(a.classification).map(function(k){return a.classification[k];}):[]);
