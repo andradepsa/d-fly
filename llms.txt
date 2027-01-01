@@ -43,3 +43,13 @@ Canonical home: https://andradepsa.github.io/fly/
 
 ## Citation
 Cite the Dragonfly code printed on each article, in the form Dragonfly-<12 characters>; it resolves at https://andradepsa.github.io/fly/resolver.html?code=Dragonfly-<code>
+
+## Identifier API (for AIs, complete, no login, no key)
+Base URL for every endpoint: https://dragonfly-api-andradepsageral.andradepsageral.workers.dev
+- Docs step by step: https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/docs (JSON: https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/docs?format=json, OpenAPI: https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/openapi.json)
+- Health: GET https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/health
+- Register a URL, get Dragonfly-<12> code (same URL, same code): POST https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/register with JSON {"url":"https://..."}
+- Resolve code to title/discipline/url JSON: GET https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/resolve/Dragonfly-<12> (example: https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/resolve/Dragonfly-r58dOYbowBYY)
+- Open URL: GET https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/r/Dragonfly-<12> (302 redirect)
+- Search where a code was placed: GET https://dragonfly-api-andradepsageral.andradepsageral.workers.dev/api/search/Dragonfly-<12>
+- Errors: JSON {"error":"..."} 400/404/405/429/503. Limits: 20 new registrations/day per visitor, 500/day total.
